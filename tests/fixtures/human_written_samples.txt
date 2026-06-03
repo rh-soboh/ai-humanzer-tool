@@ -1,0 +1,22 @@
+--- SAMPLE 1: Human Blog Post ---
+I've been thinking about this for a while and honestly? AI isn't going to replace writers. Not the good ones anyway. Here's why.
+
+The thing people miss about writing is that it's not just information delivery. It's personality. It's the weird tangent you go on in paragraph three. It's starting a sentence with "And" because it feels right. Good writing has rhythm — short punches mixed with longer, winding thoughts that pull you along.
+
+Can AI do that? Sort of. But it always feels... smooth. Too polished. Like a hotel lobby. Nobody lives in a hotel lobby.
+
+--- SAMPLE 2: Human Email ---
+Hey Mike,
+
+Quick update on the project — we're about 70% done with the backend stuff. Hit a snag with the auth flow yesterday (turns out the token refresh was failing silently, fun times) but Sarah figured it out this morning.
+
+Still need to sort out the deployment pipeline. I'm thinking we just go with GitHub Actions since everyone's already familiar with it. Unless you have strong feelings about it?
+
+Let me know if Thursday still works for the sync. I can shift things around if not.
+
+- Jake
+
+--- SAMPLE 3: Human Student Essay ---
+The French Revolution wasn't just about bread prices, though that's what most people remember. It was this huge buildup of frustration — decades of it, really — where the average person had basically zero say in how things worked while watching the nobility live in absurd luxury.
+
+What I find interesting is how fast things spiraled. Like, in 1788 most people would've been happy with reforms. By 1793 they were executing the king. That's a five-year swing from "please fix this" to "off with his head." I think it shows how dangerous it is when people in power ignore problems until they become crises.

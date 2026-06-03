@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Humanizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/static/style.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc', 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1', 800: '#075985', 900: '#0c4a6e' },
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-4 py-6">
+        <!-- Header -->
+        <header class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 dark:text-white">AI Humanizer</h1>
+                <p class="text-gray-500 dark:text-gray-400 mt-1">Transform AI-generated text to sound naturally human</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="health-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300">Checking...</span>
+                <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+                    <svg id="sun-icon" class="w-5 h-5 text-gray-700 hidden dark:block dark:text-yellow-300" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/></svg>
+                    <svg id="moon-icon" class="w-5 h-5 text-gray-700 dark:hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Controls -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 mb-6">
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Tone:</label>
+                    <select id="tone-select" class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm px-3 py-1.5">
+                        <option value="professional">Professional</option>
+                        <option value="casual">Casual</option>
+                        <option value="academic">Academic</option>
+                        <option value="student">Student</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Strength:</label>
+                    <input id="strength-slider" type="range" min="1" max="5" value="3" class="w-24 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700">
+                    <span id="strength-value" class="text-sm font-mono text-gray-600 dark:text-gray-400 w-4">3</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Engine:</label>
+                    <select id="engine-select" class="rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white text-sm px-3 py-1.5">
+                        <option value="">Auto (best available)</option>
+                        <option value="claude">Claude API</option>
+                        <option value="ollama">Ollama (local)</option>
+                        <option value="rules-only">Rules only (no LLM)</option>
+                    </select>
+                </div>
+                <button onclick="humanize()" id="humanize-btn" class="ml-auto px-5 py-2 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Humanize
+                </button>
+            </div>
+        </div>
+
+        <!-- Main panels -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Input panel -->
+            <div class="flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Input</h2>
+                    <button onclick="clearInput()" class="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">Clear</button>
+                </div>
+                <textarea id="input-text" class="flex-1 min-h-[300px] p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white resize-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all" placeholder="Paste your AI-generated text here..."></textarea>
+                <div class="flex items-center justify-between mt-2">
+                    <span id="input-word-count" class="text-xs text-gray-400">0 words</span>
+                    <button onclick="scoreOnly()" class="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">Score only</button>
+                </div>
+            </div>
+
+            <!-- Output panel -->
+            <div class="flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">Output</h2>
+                    <button onclick="copyOutput()" id="copy-btn" class="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hidden">Copy</button>
+                </div>
+                <div id="output-text" class="flex-1 min-h-[300px] p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white overflow-y-auto">
+                    <p class="text-gray-400 dark:text-gray-500 italic">Humanized text will appear here...</p>
+                </div>
+                <div class="flex items-center justify-between mt-2">
+                    <span id="output-word-count" class="text-xs text-gray-400"></span>
+                    <span id="engine-info" class="text-xs text-gray-400"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score comparison -->
+        <div id="score-panel" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-4">AI Detection Score</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Before score -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">Before</span>
+                        <span id="pre-score-value" class="text-2xl font-bold text-red-500">--</span>
+                    </div>
+                    <div id="pre-score-bar" class="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-red-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="pre-score-label" class="text-xs text-gray-500 mt-1">--</p>
+                </div>
+                <!-- After score -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">After</span>
+                        <span id="post-score-value" class="text-2xl font-bold text-green-500">--</span>
+                    </div>
+                    <div id="post-score-bar" class="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-green-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="post-score-label" class="text-xs text-gray-500 mt-1">--</p>
+                </div>
+            </div>
+            <!-- Breakdown -->
+            <div id="score-breakdown" class="mt-6 hidden">
+                <h4 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Breakdown</h4>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="breakdown-grid"></div>
+            </div>
+        </div>
+
+        <!-- Loading overlay -->
+        <div id="loading-overlay" class="hidden fixed inset-0 bg-black/20 dark:bg-black/40 flex items-center justify-center z-50">
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow-xl flex items-center gap-3">
+                <svg class="animate-spin h-5 w-5 text-primary-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span class="text-gray-700 dark:text-gray-300 font-medium">Humanizing...</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
